@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>AgroFlow</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+ margin:0;
+ font-family:-apple-system;
+ background:#f1f5f9;
+ color:#1e293b;
+ overflow-x:hidden;
+}
+
+/* HEADER */
+h1{
+ text-align:center;
+ padding:15px;
+ background:white;
+}
+
+/* ANIMAÇÃO ECRÃ */
+.screen{
+ display:none;
+ animation:fade 0.4s ease;
+}
+
+@keyframes fade{
+ from{opacity:0;transform:translateY(20px);}
+ to{opacity:1;transform:translateY(0);}
+}
+
+/* CARDS */
+.box{
+ background:white;
+ margin:12px;
+ padding:15px;
+ border-radius:20px;
+ box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* BOTÕES */
+button{
+ background:linear-gradient(135deg,#22c55e,#bbf7d0);
+ border:none;
+ padding:14px;
+ border-radius:14px;
+ font-weight:bold;
+ transition:0.2s;
+}
+
+button:active{
+ transform:scale(0.95);
+}
+
+/* INPUT */
+input,select{
+ width:100%;
+ padding:12px;
+ margin:6px 0;
+ border-radius:10px;
+ border:1px solid #e2e8f0;
+}
+
+/* MENU */
+#menu{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ display:flex;
+ justify-content:space-around;
+ background:white;
+ padding:10px;
+ border-top:1px solid #e2e8f0;
+}
+
+/* IMAGEM */
+.hero{
+ margin:10px;
+ border-radius:20px;
+ overflow:hidden;
+}
+.hero img{
+ width:100%;
+ height:180px;
+ object-fit:cover;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌿 AgroFlow</h1>
+
+<div class="hero">
+<img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6">
+</div>
+
+<!-- LOGIN -->
+<div id="auth">
+
+<div class="box">
+<h2 id="tituloAuth">Entrar</h2>
+
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="acaoAuth()" id="botaoAuth">Entrar</button>
+
+<p onclick="trocarModo()" style="text-align:center;">Criar conta</p>
+</div>
+
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- HOME -->
+<div id="home" class="screen">
+<div class="box">Bem-vindo 👋</div>
+</div>
+
+<!-- POMARES -->
+<div id="pomares" class="screen">
+
+<div class="box">
+
+<h2>🌳 Pomares</h2>
+
+<select id="tipo" onchange="mudarVariedades()">
+<option value="macieira">🍎 Macieira</option>
+<option value="pereira">🍐 Pereira</option>
+<option value="cerejeira">🍒 Cerejeira</option>
+<option value="pessegueiro">🍑 Pessegueiro</option>
+<option value="laranjeira">🍊 Laranjeira</option>
+<option value="oliveira">🫒 Oliveira</option>
+<option value="figueira">🌿 Figueira</option>
+<option value="amendoeira">🌰 Amendoeira</option>
+<option value="limoeiro">🍋 Limoeiro</option>
+<option value="ameixeira">🍑 Ameixeira</option>
+</select>
+
+<select id="variedade"></select>
+
+<button onclick="add()">Adicionar</button>
+
+<ul id="lista"></ul>
+
+</div>
+
+</div>
+
+<!-- DADOS -->
+<div id="dados" class="screen">
+
+<div class="box">
+<h2>📊 Produção</h2>
+<canvas id="grafico"></canvas>
+<button onclick="grafico()">Ver gráfico</button>
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="screen">
+
+<div class="box">
+<h2>⚙️ Definições</h2>
+
+<button onclick="ativarPro()">💎 Ativar PRO</button>
+
+<button onclick="window.open('https://buy.stripe.com/test')">
+💳 Pagar PRO
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MENU -->
+<div id="menu">
+<button onclick="mostrar('home')">🏠</button>
+<button onclick="mostrar('pomares')">🌳</button>
+<button onclick="mostrar('dados')">📊</button>
+<button onclick="mostrar('settings')">⚙️</button>
+</div>
+
+<script>
+
+// LOGIN
+let modo="login";
+
+function trocarModo(){
+ modo = modo==="login" ? "registo" : "login";
+ tituloAuth.textContent = modo==="login"?"Entrar":"Criar conta";
+ botaoAuth.textContent = modo==="login"?"Entrar":"Criar";
+}
+
+function acaoAuth(){
+
+ let users=JSON.parse(localStorage.getItem("users"))||[];
+
+ if(modo==="registo"){
+  users.push({user:email.value,pass:password.value});
+  localStorage.setItem("users",JSON.stringify(users));
+  alert("Conta criada!");
+  return;
+ }
+
+ let ok=users.find(u=>u.user===email.value && u.pass===password.value);
+
+ if(ok){
+  auth.style.display="none";
+  app.style.display="block";
+  mostrar("home");
+ }
+}
+
+// MENU
+function mostrar(sec){
+ document.querySelectorAll(".screen").forEach(s=>s.style.display="none");
+ document.getElementById(sec).style.display="block";
+}
+
+// VARIEDADES
+function mudarVariedades(){
+
+ let dados={
+ macieira:["Gala","Golden","Fuji","Granny","Pink Lady","Jonagold","Braeburn","Elstar","Reineta","Idared"],
+ pereira:["Rocha","Williams","Conference","Abate","Coscia","Comice","Ercolini","Packham","General","Clapp"],
+ cerejeira:["Burlat","Lapins","Stella","Van","Summit","Regina","Sweetheart","Skeena","Kordia","Napoleon"],
+ pessegueiro:["Redhaven","Suncrest","O'Henry","Springcrest","Royal","Maycrest","Flavorcrest","Fairtime","Fayette","Elegant"],
+ laranjeira:["Navel","Valência","Lane","Cara Cara","Baía","Salustiana","Washington","Tarocco","Sanguinelli","Blood"],
+ oliveira:["Galega","Cobrançosa","Arbequina","Picual","Koroneiki","Frantoio","Leccino","Hojiblanca","Manzanilla","Verdial"],
+ figueira:["Pingo","Brown","Black Mission","Kadota","Calimyrna","Adriatic","Brunswick","Colar","Dauphine","Pastiliere"],
+ amendoeira:["Guara","Ferragnes","Lauranne","Marcona","Nonpareil","Tuono","Vairo","Soleta","Belona","Avijor"],
+ limoeiro:["Eureka","Lisbon","Verna","Fino","Primofiori","Villafranca","Meyer","Interdonato","Lunario","Femminello"],
+ ameixeira:["Santa Rosa","Angeleno","Fortune","Black Amber","Golden Japan","Friar","President","Stanley","Reine Claude","Mirabelle"]
+ };
+
+ let tipo=document.getElementById("tipo").value;
+ let select=document.getElementById("variedade");
+
+ select.innerHTML="";
+
+ dados[tipo].forEach(v=>{
+  let opt=document.createElement("option");
+  opt.value=v;
+  opt.textContent=v;
+  select.appendChild(opt);
+ });
+}
+
+mudarVariedades();
+
+// ADD
+function add(){
+
+ let dados=JSON.parse(localStorage.getItem("pomares"))||[];
+
+ dados.push({
+  tipo:tipo.value,
+  variedade:variedade.value
+ });
+
+ localStorage.setItem("pomares",JSON.stringify(dados));
+ mostrarLista();
+}
+
+// LISTA
+function mostrarLista(){
+ lista.innerHTML="";
+ let dados=JSON.parse(localStorage.getItem("pomares"))||[];
+
+ dados.forEach(p=>{
+  lista.innerHTML+=`
+  <li>
+  ${p.tipo} - ${p.variedade}
+  </li>`;
+ });
+}
+
+// PRO
+function ativarPro(){
+ let confirmar=confirm("Ativar PRO?");
+ if(confirmar){
+  localStorage.setItem("plano","pro");
+ }
+}
+
+// GRÁFICO
+function grafico(){
+
+ if(localStorage.getItem("plano")!=="pro"){
+  alert("PRO necessário");
+  return;
+ }
+
+ let dados=JSON.parse(localStorage.getItem("pomares"))||[];
+
+ let nomes=dados.map(p=>p.variedade);
+ let valores=dados.map(()=>Math.random()*100);
+
+ new Chart(document.getElementById("grafico"),{
+  type:"line",
+  data:{
+    labels:nomes,
+    datasets:[{
+      data:valores,
+      borderColor:"#22c55e",
+      backgroundColor:"rgba(34,197,94,0.2)",
+      fill:true,
+      tension:0.4
+    }]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{x:{display:false},y:{display:false}}
+  }
+ });
+}
+
+</script>
+
+</body>
+</html>
